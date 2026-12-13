@@ -46,17 +46,18 @@ const lastPush = Object.values(activity)
 
 <Base>
   <section class="intro">
-    <h1 class="intro__title">{SITE.role}</h1>
+    <h1 class="intro__title">{SITE.name}</h1>
 
     {
-      /* Role is interpolated rather than written out, so the heading and this
-         sentence can't drift into naming two different things. */
+      /* The day job is stated once, as a sentence, and nothing on the page is set as
+         a title. See SITE.tagline for why. The employer is named on purpose: it is the
+         disambiguation signal described in site.ts. */
     }
     <div class="intro__body">
       <p>
-        I'm a software engineer at {SITE.employer.name}, leading projects end to
-        end. The projects below are mine, built in the open. Each one has a note
-        on what turned out to be the actual problem.
+        I'm a software engineer at {SITE.employer.name}. The projects below are
+        ones I build on my own time. Each has a note on what the problem turned
+        out to be.
       </p>
     </div>
 

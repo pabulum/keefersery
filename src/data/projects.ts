@@ -47,7 +47,7 @@ export const PROJECTS: Project[] = [
     liveUrl: "https://pabulum.github.io/vibelock/",
     tagline: "Item builds for Deadlock, generated from live match data.",
     insight:
-      "Deadlock build guides rank items by win rate, but win rate mostly records *when* an item gets bought, not what it does. The expensive items are only affordable to players who are already winning, so they inherit a result they had no part in: on live match data, an item's raw win rate tracks the win probability that already held at the moment of purchase at r ≈ 0.91. Vibelock scores each item only against purchases made at a similar net worth, then fills each phase against the budget you'd realistically have, since the five best items rated separately rarely compose into a build you can afford.",
+      "Deadlock build guides rank items by win rate, but an item's win rate mostly reflects *when* it gets bought. Expensive items are only affordable to players who are already ahead, so they collect wins those players were headed for anyway. In live match data, an item's raw win rate tracks its buyers' chance of winning at the moment of purchase (r ≈ 0.91). Vibelock scores each item only against purchases made at a similar net worth, then fills each phase of the build within the gold a player typically has by then, since the five best items rated one at a time rarely add up to a build anyone can afford.",
     stack: ["React", "TypeScript", "TanStack Query", "Vite", "Valibot"],
     pinned: true,
   },
@@ -57,7 +57,7 @@ export const PROJECTS: Project[] = [
     liveUrl: "https://pabulum.github.io/SlowYourRoll/",
     tagline: "Expected-value tracker for World of Warcraft bonus rolls.",
     insight:
-      "A bonus roll buys one extra chance at a boss's loot, and the usual advice is to spend it where you have the most upgrades, or where your best-in-slot item drops. Both fail because a roll draws from the boss's entire loot table, so a long list of upgrades dilutes every individual chance, while a small shot at a big upgrade is often worth less than a good shot at a modest one. Slow Your Roll scores what a roll is actually worth on average, then applies that number to the decisions around it: which boss to spend on, whether the guaranteed item in your weekly vault beats rolling, and whether switching loot specialization would improve the pool.",
+      "A bonus roll buys one extra chance at a boss's loot. The usual advice is to spend it where you have the most upgrades, or where your best-in-slot item drops, and both ignore that a roll draws from the boss's entire loot table. A long list of upgrades dilutes each individual chance, and a small shot at a big upgrade is often worth less than a good shot at a modest one. Slow Your Roll works out what a roll is worth on average, then uses that number to decide which boss to spend it on, whether the guaranteed item in your weekly vault beats rolling, and whether switching loot specialization would improve the pool.",
     stack: [
       "Vanilla JS",
       "TypeScript (checkJs)",
@@ -75,8 +75,20 @@ export const PROJECTS: Project[] = [
     tagline:
       "Quality-of-life patches and a revived multiplayer lobby for Dungeon Siege (2002).",
     insight:
-      "Reviving a dead game usually stalls on its matchmaking server, but Dungeon Siege never hardcoded one: gun_server is a plain INI setting, so pointing a client at a self-hosted lobby is an edit rather than a binary patch or a DNS hijack. The harder half is that ZoneMatch was only ever *discovery* — it hands out addresses and play then runs peer-to-peer over DirectPlay 8, so a faithful revival yields a browsable game list full of games nobody behind NAT can join, and one that is safe to run in 2026 has to relay rather than hand a player's address to another player. The content half rewrites the game's own tank archives directly from Linux, with no Siege Editor and no Windows toolchain, mostly to surface things the game already ships and never offers you.",
+      "Reviving a dead game usually stalls on its matchmaking server, but Dungeon Siege never hardcoded one. The server's address is a plain INI setting, gun_server, so pointing the game at a self-hosted lobby needs no binary patch or DNS hijack. The harder part is that ZoneMatch only ever handled *discovery*. It hands out addresses and the games run peer-to-peer over DirectPlay 8, so a faithful revival lists games that nobody behind NAT can join, and one that is safe to run in 2026 has to relay the traffic so players never see each other's addresses. Resiege also rewrites the game's own tank archives directly from Linux, with no Siege Editor and no Windows toolchain, mostly to turn on things the game already ships but never offers you.",
     stack: ["Python", "Zig", "x86 assembly", "DirectPlay 8", "Wine/Proton"],
+    pinned: true,
+  },
+  {
+    name: "Kith",
+    repos: ["pabulum/kith"],
+    // No liveUrl: Kith is a desktop program, and its releases page is a download, not
+    // an app to open. The card's links fall back to the repository, which carries it.
+    tagline:
+      "Peer-to-peer screen streaming between friends, on Linux and Windows.",
+    insight:
+      "Kith has no server keeping track of who's live. Each copy keeps a Media over QUIC session open to every friend who's online, so starting a stream announces it on all of those sessions at once, and that announcement is the notification. Every keyframe starts a new group in the stream, so a viewer whose connection stalls can skip ahead to a newer group after a wait it chooses, and stays close to live.",
+    stack: ["Rust", "Media over QUIC", "iroh", "LL-HLS", "egui"],
     pinned: true,
   },
 ];

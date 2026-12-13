@@ -22,6 +22,16 @@ code is equivalent.
 Prose favours the specific over the enthusiastic. No exclamation marks, no "simply", no
 marketing register.
 
+Copy a visitor reads (pages, project cards, meta and preview text) also avoids the
+patterns that now read as machine-written: em dashes inside sentences (a title separator
+is fine), "not X, but Y" and "X rather than Y" turns that correct a claim nobody made,
+colons that hold back the point for effect, filler intensifiers ("actually", "really",
+"realistically"), and the stock vocabulary in Wikipedia's
+[Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
+(delve, robust, crucial, showcase, quietly and the rest). A list of three is fine when
+there are three things. The site states no job title anywhere, structured data
+included; `tagline` in `src/data/site.ts` says why.
+
 ## Invariants
 
 **No JavaScript bundles ship today** — and the Lighthouse budget pins that at 0 bytes,

@@ -62,8 +62,12 @@ type Card = {
   eyebrow: string;
   /** The one thing the card exists to say. */
   title: string;
-  /** Capped line hanging under the rule — date, reading time, section. */
-  meta: string;
+  /**
+   * Capped line hanging under the rule — date, reading time, section. Optional: the
+   * site card has nothing true to put here, and an empty line would still take its
+   * padding, leaving a gap under the rule that looks like a missing word.
+   */
+  meta?: string;
 };
 
 /**
@@ -153,18 +157,22 @@ export async function renderOgCard({
               "",
             ),
 
-            h(
-              {
-                display: "flex",
-                paddingTop: 16,
-                fontSize: 22,
-                fontWeight: 700,
-                letterSpacing: "0.13em",
-                textTransform: "uppercase",
-                color: INK_FAINT,
-              },
-              meta,
-            ),
+            ...(meta
+              ? [
+                  h(
+                    {
+                      display: "flex",
+                      paddingTop: 16,
+                      fontSize: 22,
+                      fontWeight: 700,
+                      letterSpacing: "0.13em",
+                      textTransform: "uppercase",
+                      color: INK_FAINT,
+                    },
+                    meta,
+                  ),
+                ]
+              : []),
           ],
         ),
       ],

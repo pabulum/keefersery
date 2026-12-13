@@ -87,12 +87,12 @@ rather than going red each time a commit lands.
 
 ## Editing content
 
-| What                                        | Where                      |
-| ------------------------------------------- | -------------------------- |
-| Name, role, email, profile links, repo list | `src/data/site.ts`         |
-| Project cards (tagline, insight, stack)     | `src/data/projects.ts`     |
-| Homepage intro copy                         | `src/pages/index.astro`    |
-| Posts                                       | `src/content/writing/*.md` |
+| What                                    | Where                      |
+| --------------------------------------- | -------------------------- |
+| Name, email, profile links, repo list   | `src/data/site.ts`         |
+| Project cards (tagline, insight, stack) | `src/data/projects.ts`     |
+| Homepage intro copy                     | `src/pages/index.astro`    |
+| Posts                                   | `src/content/writing/*.md` |
 
 New post: drop a markdown file in `src/content/writing/` with `title`, `description`,
 and `date` frontmatter. It appears in the feed, the writing index, and the RSS feed
