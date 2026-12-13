@@ -10,11 +10,10 @@ export const SITE = {
    * `description`, and the home page's link-preview text. It is read cold, under a
    * title that is only the name, so it has to say what the site holds.
    *
-   * There is deliberately no role or job title here, and no page headlines one. The
-   * home page used to lead with "Product engineer". It lost because a title is a
-   * claim about how to file the person, and these labels date fast and mean something
-   * different at every company; the projects describe the work more exactly. The
-   * intro still says what the day job is, once, in a plain sentence.
+   * The site deliberately names no role or job title, here or in any heading: titles
+   * date fast and mean something different at every company, and the projects describe
+   * the work more exactly. The homepage intro says what the day job is, once, as a
+   * plain sentence.
    */
   tagline:
     "Personal software projects, each with a note on what the problem turned out to be.",

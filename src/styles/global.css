@@ -36,7 +36,7 @@
    * Inter, self-hosted, so every visitor gets the same setting rather than
    * Helvetica-or-whatever-Windows-substitutes.
    *
-   * The whole stack now comes from `--font-inter`, which Astro's font pipeline defines
+   * The whole stack comes from `--font-inter`, which Astro's font pipeline defines
    * (see `fonts` in astro.config.mjs): the family itself, then the fallbacks, each with
    * generated `size-adjust` and `ascent-override` metrics so the swap does not shift the
    * grid. Listing the fallbacks again here would override those adjusted faces with the
@@ -54,8 +54,8 @@
   /*
    * Three text sizes in strict 1 : 2 : 4, plus a label register for metadata.
    * Any given page uses two of them and the labels — the Canon's "one or two type
-   * sizes at the most". The previous six-step modular scale is gone: steps you can't
-   * tell apart aren't a hierarchy, they're a smear.
+   * sizes at the most". No modular scale in between: steps you can't tell apart
+   * aren't a hierarchy, they're a smear.
    */
   --t-label: 0.6875rem; /* 11px — uppercase, tracked. Dates, section names, stack. */
   --t-body: 1.0625rem; /* 17px — running text, and every heading below display */
@@ -87,8 +87,8 @@
   --measure: 62ch;
 
   /*
-   * Two ruler weights, per the Canon. The old file had three (4/2/1px); the 4px rule
-   * was doing exactly the shouting he calls "intellectual vulgarity".
+   * Two ruler weights, per the Canon. A heavier third (4px) does exactly the shouting
+   * he calls "intellectual vulgarity".
    */
   --rule-bold: 2px; /* separates major parts: masthead, sections, colophon */
   --rule-light: 1px; /* separates items within a part: records, feed rows */
@@ -140,15 +140,15 @@
    * Creases — the crumpled-tissue reference. One desaturated low-frequency turbulence
    * tile, shared by both schemes and by both surfaces. Strength, feature size and
    * direction are the three plain CSS properties below, rather than numbers buried in
-   * percent-encoded XML: the previous version baked a feComponentTransfer into each
-   * theme's own copy of the SVG, which meant six duplicated slope/intercept values and
-   * no way to tune the texture without editing a data URI. Dropping the transfer costs
-   * only a small DC shift, and at these opacities that is a couple of grey levels.
+   * percent-encoded XML, so the texture can be tuned without editing a data URI. That
+   * rules out a feComponentTransfer inside the SVG (it would need six slope/intercept
+   * values duplicated per theme); going without one costs only a small DC shift, which
+   * at these opacities is a couple of grey levels.
    *
-   * Two dead ends worth not repeating: feDiffuseLighting relief read as camouflage
-   * rather than paper *and* cannot tile (it samples neighbours past the tile edge, so
-   * every repeat drew a seam), and soft-light did nothing measurable on stock because
-   * its lightening term scales with (sqrt(b) - b), which collapses toward white.
+   * Two approaches that don't work: feDiffuseLighting relief reads as camouflage rather
+   * than paper *and* cannot tile (it samples neighbours past the tile edge, so every
+   * repeat draws a seam), and soft-light does nothing measurable on stock because its
+   * lightening term scales with (sqrt(b) - b), which collapses toward white.
    */
   --crumple-img: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='800'%3E%3Cfilter id='c' filterUnits='userSpaceOnUse' x='0' y='0' width='800' height='800'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.0055' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='800' height='800' filter='url(%23c)'/%3E%3C/svg%3E");
   --crumple-blend: multiply;
@@ -178,9 +178,9 @@
    * Held deliberately shallow. Every surface layer here multiplies, and they compound:
    * crumple x lamp x grain. Text and paper take the same local multiplier, so contrast
    * sinks as that product falls — measured, the tightest pair (faint on subtle) breaks
-   * AA once the product drops below about 0.78. An earlier, prettier falloff put the
-   * foot of the page at 0.86 with excursions past 0.81, which passed but spent nearly
-   * all the headroom on a gradient most people would never consciously see.
+   * AA once the product drops below about 0.78. A deeper, prettier falloff (the foot of
+   * the page near 0.86, with excursions past 0.81) still passes, but it spends nearly
+   * all the headroom on a gradient most people never consciously see.
    */
   --lamp: radial-gradient(
     150% 55rem at 46% -9rem,
@@ -197,9 +197,9 @@
    * The dark palette, written once. The two blocks below only map these onto the live
    * tokens — a value appearing twice is a value that drifts.
    */
-  /* Not pure black. Driving this to #000 was the wrong lever for depth — separation is
-     the shadow's job, and a surface with no tone of its own has nowhere to show the
-     crumple texture it now carries. */
+  /* Not pure black. #000 is the wrong lever for depth: separation is the shadow's job,
+     and a surface with no tone of its own has nowhere to show the crumple texture it
+     carries. */
   --d-ground: #111111;
   --d-sheet: #131313;
   --d-sheet-subtle: #1c1c1c;
@@ -237,10 +237,9 @@
   /* Deliberately heavier than the light sheet's. A sheet on a black surface has no
      tonal edge to define it, so the shadow is the only thing doing that job — where
      on paper the stock itself is already lighter than the surface under it. */
-  /* Tighter and harder than before. The old stack ended in a 96px/160px falloff, and a
-     very wide, very low-contrast gradient is precisely the thing 8-bit output cannot
-     represent smoothly — that was the banding. Short throws step too fast to band, and
-     the desk grain below dithers what is left. The 1px edge ring stays; it is what
+  /* Short, hard throws. A very wide, very low-contrast falloff (96px or 160px) is
+     precisely what 8-bit output cannot render smoothly, so it bands; short throws step
+     too fast to band, and the desk grain below dithers what is left. The 1px edge ring
      gives the slab its cut edge. */
   --d-sheet-shadow:
     0 1px 0 rgb(255 255 255 / 0.06) inset, 0 0 0 1px rgb(255 255 255 / 0.09),
@@ -326,13 +325,13 @@ html {
  * The scene's two viewport-wide layers. Both are absolutely positioned rather than
  * fixed, so they are anchored to the document and travel with the page.
  *
- * That anchoring is the whole point. There used to be two separate lamps — one inside
- * the sheet and one fixed to the viewport for the desk — which meant the pool of light
- * tore in half at the paper's edge as soon as you scrolled: the half on the paper moved
- * with it, the half on the desk stayed put. A single light source cannot do that. The
- * grain had the same split, so the desk's noise swam across the sheet's.
+ * That anchoring is the whole point. Split the light into a lamp inside the sheet and
+ * one fixed to the viewport for the desk, and the pool tears in half at the paper's
+ * edge as soon as you scroll: the half on the paper moves with it, the half on the desk
+ * stays put. A single light source cannot do that. Grain split the same way swims, the
+ * desk's noise sliding across the sheet's.
  *
- * One lamp now covers desk and sheet together. It sits above the sheet, because light
+ * So one lamp covers desk and sheet together. It sits above the sheet, because light
  * falls on an object rather than being mixed into it, and its blend mode does the rest:
  * multiply on stock, screen on slate, so one light reads correctly off two albedos.
  */
@@ -351,9 +350,9 @@ body::before {
  * second job is breaking up the shadow and lamp gradients — a wide, low-contrast ramp
  * is what 8-bit output renders as bands, and noise over it is the standard fix.
  *
- * The desk gets its texture from this layer alone. The crumple tile was tried here and
- * read as blotchy cloud: a low-frequency field on an empty surface has nothing to be
- * low-frequency against. The sheet takes this plus its own fibre on top, which is the
+ * The desk gets its texture from this layer alone. The crumple tile doesn't belong
+ * here: on the desk it reads as blotchy cloud, because a low-frequency field on an
+ * empty surface has nothing to be low-frequency against. The sheet takes this plus its own fibre on top, which is the
  * right way round — paper is more textured than the thing it lies on.
  */
 body::after {
@@ -442,13 +441,13 @@ body {
 /*
  * Paper fibre. Fine, high-frequency noise.
  *
- * The previous pass dropped baseFrequency 0.9 -> 0.6 to make the grain visible, but
- * frequency was never the reason it was invisible — the blend mode was, and coarsening
- * it just made the noise look like low-resolution blotches. Back to a fine 0.95.
+ * baseFrequency stays fine, at 0.95. When the grain looks invisible the blend mode is
+ * the cause, not the frequency, and coarsening it only makes the noise look like
+ * low-resolution blotches.
  *
  * The tile is rendered at 2x its painted size (300 user units drawn into 150px) so a
  * HiDPI display gets roughly one noise sample per device pixel instead of upscaling a
- * CSS-pixel-sized pattern, which is the other half of why it read as low-res.
+ * CSS-pixel-sized pattern, which would also read as low-res.
  *
  * Saturation is held at 0.22 rather than flattened to 0: dead-neutral grey noise over
  * a dead-neutral grey sheet has nowhere to go but lighter and darker. Leaving a little
@@ -753,9 +752,9 @@ main {
 /*
  * Section heads carry the bold ruler and the label hangs directly off it. Every rule
  * in the page spans the full grid — rail plus content — so they all start and stop on
- * the same two verticals. The first pass had rules terminating at three different x
- * positions (some full width, some clipped to the 62ch measure), which is what made
- * them feel arbitrary even though each one individually looked fine.
+ * the same two verticals. Rules that stop at different x positions (some full width,
+ * some clipped to the 62ch measure) feel arbitrary even when each one looks fine on
+ * its own.
  */
 .section__head {
   align-items: baseline;
@@ -1045,11 +1044,11 @@ main {
 
 /*
  * Commit ids are catalog numbers: same size as the entry they label, set apart by
- * tracking, tabular figures and colour rather than by shrinking. Dropping them into
- * the label register made them footnotes to their own messages, and left every
- * message starting at a different x because hex letters aren't tabular.
+ * tracking, tabular figures and colour rather than by shrinking. In the label register
+ * they become footnotes to their own messages, and every message starts at a different
+ * x because hex letters aren't tabular.
  *
- * Roman, not bold. Bold was carrying legibility at 11px; at body size it stops being
+ * Roman, not bold. Bold helps legibility at 11px; at body size it stops being
  * support and starts being emphasis, and a column of emphasised ids outweighs the
  * messages they belong to. The id is the reference, not the record.
  *

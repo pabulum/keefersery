@@ -82,8 +82,10 @@ Regenerate deliberately after an intended redesign:
 npx playwright test --grep @visual --update-snapshots
 ```
 
-Snapshots mask every region fed by the GitHub API, so they track typography and layout
-rather than going red each time a commit lands.
+Snapshots mask every region fed by the GitHub API and pin the feed's height and the
+project order, so they track typography and layout rather than going red each time a
+commit lands. Editing a project card or adding one still changes the homepage, so
+regenerate its baselines after that.
 
 ## Editing content
 
@@ -136,9 +138,9 @@ same job and can't drift.
 rebuilding, so what ships is bit-for-bit what passed.
 
 Both scheduled jobs report by **opening an issue**, not by going red. A failing cron on a
-repo nobody is watching is not a notification — this site once served a three-week-old
-build without anyone noticing, because relative dates are baked at build time and a stale
-page goes on claiming "last push today". `deploy.yml` alarms when a job fails;
+repo nobody is watching is not a notification, and a stale build doesn't look stale:
+relative dates are baked in at build time, so a weeks-old page goes on claiming "last
+push today". `deploy.yml` alarms when a job fails;
 `freshness.yml` is the backstop for the failures a job-level alarm can't see, where Deploy
 is green or never ran and the domain is stale anyway. Each keeps one issue open at a time
 and closes it once the condition clears. See CLAUDE.md for the thresholds and why.

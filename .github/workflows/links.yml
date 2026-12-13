@@ -53,14 +53,10 @@ jobs:
           # Internal hrefs resolve against dist/ as plain files, so a broken in-site link
           # is caught alongside the outbound ones.
           #
-          # That is only true because of `--root-dir`, and it must be an absolute path.
-          # Without it lychee cannot resolve a root-relative href at all — `/rss.xml`,
-          # `/favicon.svg`, every `/_astro/*` asset — and reports each one as an error.
-          # It did, weekly, for a month: 34 errors and 30 unique links checked, where the
-          # same run with a root dir reaches 37 links and no errors. The failure was
-          # doubly bad, because the eight it could not resolve were exactly the internal
-          # ones this comment claims to cover, so the line above was false until this
-          # argument existed.
+          # That depends on `--root-dir`, which must be an absolute path. Without it
+          # lychee cannot resolve a root-relative href at all (`/rss.xml`,
+          # `/favicon.svg`, every `/_astro/*` asset) and reports each one as an error,
+          # so the internal links are exactly the ones that go unchecked.
           #
           # `--exclude` covers the dev-server URLs quoted in the README's command block;
           # they are documentation, not links, and nothing is listening on that port here.

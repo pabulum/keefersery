@@ -83,7 +83,8 @@ export const PROJECTS: Project[] = [
     name: "Kith",
     repos: ["pabulum/kith"],
     // No liveUrl: Kith is a desktop program, and its releases page is a download, not
-    // an app to open. The card's links fall back to the repository, which carries it.
+    // an app to open. The title and links fall back to the repository, whose README
+    // links the downloads.
     tagline:
       "Peer-to-peer screen streaming between friends, on Linux and Windows.",
     insight:

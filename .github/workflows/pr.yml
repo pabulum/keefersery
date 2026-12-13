@@ -23,8 +23,7 @@ jobs:
     # Dependabot pull requests read secrets from a separate Dependabot store rather than
     # the Actions one, and that store is empty here — so `secrets: inherit` hands this job
     # a blank CLOUDFLARE_API_TOKEN and wrangler exits with "necessary to set a
-    # CLOUDFLARE_API_TOKEN". Every Dependabot PR has failed this job since previews
-    # landed; it was only invisible while verify was failing first.
+    # CLOUDFLARE_API_TOKEN".
     #
     # Skipped rather than fixed by adding the token to the Dependabot store. That would
     # work, and it would put a Pages-write credential inside a run whose entire purpose is

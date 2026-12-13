@@ -14,7 +14,12 @@ import { defineConfig, devices } from "@playwright/test";
  * Playwright never try to run each other's files.
  */
 
-const PORT = 4321;
+/**
+ * Not 4321, which is also `astro dev`'s default. `reuseExistingServer` below takes
+ * whatever already answers on this port, so sharing it would run the suite against a
+ * dev server left open in a terminal, which is what the paragraph above rules out.
+ */
+const PORT = 4400;
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -69,7 +74,7 @@ export default defineConfig({
   webServer: {
     // Serves dist/ as built. Deliberately does not run a build first: CI builds once in
     // the verify job and these checks must run against that exact output.
-    command: "npm run preview",
+    command: `npm run preview -- --port ${PORT}`,
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,

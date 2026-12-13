@@ -13,11 +13,12 @@ npm run verify:all   # the above plus the Playwright suite (what CI gates on)
 
 ## House style
 
-Comments explain **why**, and name the alternative that was rejected and the reason it
-lost. This is unusually dense for a personal site and it is deliberate — most of the
-non-obvious decisions here are ones that look arbitrary six months later. Match that
-density when editing; a change that removes the reasoning is a regression even if the
-code is equivalent.
+Comments explain **why**: the context a reader needs for the block, including why an
+obvious simpler version would break. This is unusually dense for a personal site and it
+is deliberate — most of the non-obvious decisions here are ones that look arbitrary six
+months later. Match that density when editing; a change that removes the reasoning is a
+regression even if the code is equivalent. Describe the code as it stands, never what was
+changed or tried ("used to", "the previous pass"): history goes in the commit message.
 
 Prose favours the specific over the enthusiastic. No exclamation marks, no "simply", no
 marketing register.
@@ -245,6 +246,16 @@ Snapshots mask every data-driven region (`.feed`, `.sparkline`, `.meta`, and the
 totals) because the homepage renders live GitHub data — unmasked, they would go red every
 time work happened. They also hide `.sheet__grain` / `.sheet__crumple`, whose noise
 dominates the PNG size and eats the diff budget without ever being the thing under review.
+
+A mask hides content, not size, so `pinLiveGeometry` in the spec also empties the feed to
+a fixed height and puts the cards in name order before each shot. Otherwise a new day of
+commits or a change in ranking would fail the home shot on page height alone. Editing a
+card or adding a project still changes the page; regenerate the home baselines then with
+`npx playwright test tests/e2e/visual.spec.ts -g home --update-snapshots=all`.
+
+**The browser suites serve `dist/` on port 4400, not 4321.** `astro dev` defaults to
+4321, and Playwright reuses whatever already answers on its port, so a shared port runs
+the suites against a dev server, which doesn't apply the CSP and shows its toolbar.
 
 ## Known wart
 

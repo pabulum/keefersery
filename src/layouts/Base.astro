@@ -39,12 +39,10 @@ const canonical = new URL(Astro.url.pathname, SITE.url).href;
  * A preview card is three stacked lines (site name, heading, description), and an
  * unfurler draws all three whether or not they say different things. The home page
  * has no title of its own, so its heading is the name, and an og:site_name line would
- * print the same name directly above it.
- *
- * So the home page leaves og:site_name out and its heading carries the name once. The
- * rejected fix was a stand-in heading. That slot used to hold a job title, which kept
- * the site line but put a label on the card that the site itself no longer leads with
- * (see SITE.tagline). Every other page passes a real title and keeps its site line.
+ * print the same name directly above it. So the home page leaves og:site_name out.
+ * Filling the heading with something else instead would mean inventing a label the
+ * page itself doesn't use (see SITE.tagline). Every other page passes a real title and
+ * keeps its site line.
  */
 const ogTitle = title ?? SITE.name;
 const ogDescription = description ?? SITE.tagline;
@@ -63,8 +61,8 @@ const personSchema = {
   name: SITE.name,
   url: SITE.url,
   email: `mailto:${SITE.email}`,
-  // No jobTitle, for the reason SITE.tagline gives. worksFor stays: it is the
-  // disambiguation signal, and it states an employer rather than a label.
+  // No jobTitle, for the reason SITE.tagline gives. worksFor is the disambiguation
+  // signal, and it names an employer, not a label.
   description: SITE.tagline,
   worksFor: {
     "@type": "Organization",

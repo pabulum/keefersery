@@ -2,8 +2,8 @@
  * Sätteri mdast plugin: estimates reading time and exposes it on the page frontmatter.
  *
  * Written inline rather than pulled from npm — it's a word count and a division, and
- * the packages for it would drag the whole unified/mdast tree back in, which Astro 7
- * no longer installs by default.
+ * the packages for it would drag in the whole unified/mdast tree, which Astro 7
+ * doesn't install by default.
  *
  * Exported as a factory: Sätteri calls it once per compile, so `words` resets per
  * document rather than accumulating across posts.

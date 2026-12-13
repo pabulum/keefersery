@@ -16,8 +16,8 @@ concurrency:
 
 jobs:
   # The gate. Nothing reaches Cloudflare that has not passed formatting, types, tests
-  # and a clean build first — this workflow previously went straight from `npm ci` to a
-  # deploy, so the only consequence of a type error was a red check after the fact.
+  # and a clean build first. Without it, a type error would show up only as a red check
+  # after the deploy had already gone out.
   verify:
     uses: ./.github/workflows/verify.yml
     secrets: inherit
@@ -48,9 +48,9 @@ jobs:
   # Keeps the committed API fallback from going stale.
   #
   # src/data/activity-cache.json is what the build falls back to when the GitHub API is
-  # unreachable, but CI used to write it and then throw it away — so the committed copy
-  # only refreshed when a local build happened to be committed by hand, and it aged out
-  # of usefulness in between. Writing it back once a night fixes that.
+  # unreachable. Every CI build rewrites it, but in a checkout that is thrown away, so
+  # without this job the committed copy would refresh only when someone happened to
+  # commit a local build.
   #
   # Loop-safe by construction: a push authenticated with the default GITHUB_TOKEN does
   # not trigger workflow runs, so this cannot retrigger Deploy.
@@ -153,9 +153,9 @@ jobs:
               'see the `overrides` note in CLAUDE.md before reaching for `--force`.',
             ].join('\n');
 
-            // One issue, kept pointing at the most recent run. The failure this was
-            // written for repeated 21 times; 21 identical issues would have been just as
-            // easy to ignore as none.
+            // One issue, kept pointing at the most recent run. A nightly failure tends
+            // to repeat every night until it is fixed, and a pile of identical issues is
+            // as easy to ignore as none.
             if (open.length) {
               await github.rest.issues.update({
                 owner: context.repo.owner,

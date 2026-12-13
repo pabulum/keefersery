@@ -18,11 +18,11 @@ export default defineConfig({
   /*
    * Inter, through Astro's font pipeline rather than a bare `import` of the Fontsource
    * CSS, so the file gets a real `<link rel="preload">` and the fallback gets adjusted
-   * metrics. It is the largest asset on the page, and previously the browser could not
-   * discover it until the stylesheet had parsed.
+   * metrics. It is the largest asset on the page, and imported from CSS the browser
+   * can't discover it until the stylesheet has parsed.
    *
    * The `local` provider, naming one exact file, is the only configuration that works
-   * here. Both alternatives were tried and both are wrong:
+   * here. Both obvious alternatives are wrong:
    *
    *  - `fontProviders.fontsource()` resolves Inter to `inter-latin-wght-normal.woff2`
    *    (verified byte-identical). That is the *weight-only* variable font. It is 24kB
@@ -30,18 +30,17 @@ export default defineConfig({
    *    `font-optical-sizing: auto` in global.css silently do nothing. The type would
    *    still render, just flatter, and no test would catch it.
    *  - `fontProviders.npm()` reading `opsz.css` keeps the right axis but emits all seven
-   *    of Fontsource's subsets *and preloads every one of them* — 348kB of fonts fetched
-   *    eagerly, replacing the 73kB that unicode-range used to fetch lazily. Strictly
-   *    worse than doing nothing.
+   *    of Fontsource's subsets *and preloads every one of them*: 348kB of fonts fetched
+   *    eagerly, against about 73kB fetched lazily through unicode-range by a plain CSS
+   *    import. Strictly worse than not using the pipeline at all.
    *
    * Naming the file directly sidesteps both. `src` accepts a package import, so this
    * still resolves through the pinned `@fontsource-variable/inter` dependency rather than
    * vendoring a binary, and a path that ever stops resolving fails the build loudly.
    *
-   * Tradeoff worth stating: only the latin subset ships now, where all seven used to be
-   * built (though only latin was ever fetched). Text outside that range falls back to the
-   * system stack. For an English site with an English byline that is the right side of
-   * the trade; add another variant here if that stops being true.
+   * The tradeoff: only the latin subset ships, and text outside that range falls back to
+   * the system stack. For an English site with an English byline that is the right side
+   * of the trade; add another variant here if that stops being true.
    */
   fonts: [
     {
@@ -62,8 +61,9 @@ export default defineConfig({
         ],
       },
       display: "swap",
-      // The stack that used to live in global.css. Astro derives `size-adjust` and
-      // `ascent-override` from the real file so the swap does not shift the grid.
+      // Shown until Inter loads, and for text outside its latin subset. Astro derives
+      // `size-adjust` and `ascent-override` from the real file so the swap does not
+      // shift the grid.
       fallbacks: [
         "Helvetica Neue",
         "Helvetica",
@@ -131,14 +131,13 @@ export default defineConfig({
       mdastPlugins: [remarkReadingTime],
       hastPlugins: [externalLinks({ isExternal })],
     }),
-    // `github-dark-dimmed` painted every code block a blue-grey that belonged to no
-    // other part of the site, and being a single theme it only ever suited one colour
-    // scheme. Shipping both halves lets the stylesheet swap them with the palette.
+    // A light and a dark theme, so the stylesheet can swap code colours along with the
+    // palette. A single theme suits only one colour scheme, and the dimmed variants
+    // paint every block a blue-grey that belongs to no other part of the site.
     //
-    // The `min-*` pair was tried first — it is by far the most restrained thing Shiki
-    // ships, which is the right instinct here — but its dimmer tokens fall under 3:1
-    // once the block sits on the sheet's own tint rather than the theme's near-black.
-    // Unreadable code is not restraint. GitHub's pair is louder and contrast-checked.
+    // GitHub's pair rather than the more restrained `min-*` pair: min's dimmer tokens
+    // fall under 3:1 once the block sits on the sheet's own tint rather than the
+    // theme's near-black. GitHub's is louder and contrast-checked.
     shikiConfig: {
       themes: { light: "github-light", dark: "github-dark" },
       wrap: true,

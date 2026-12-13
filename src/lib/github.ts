@@ -97,9 +97,9 @@ const MAX_PAGES = 4;
  * Every commit on the default branch, up to `MAX_PAGES * PER_PAGE` of them.
  *
  * Returns `null` for a failed fetch, distinct from `[]` for a repo that genuinely has
- * no commits. Collapsing the two is how a rate-limited request used to read as an
- * empty repo: the caller saw `length === 0` and quietly substituted cached data for a
- * repo that was fine, or dropped a repo that was merely new.
+ * no commits. Collapsed, a rate-limited request reads as an empty repo: the caller
+ * sees `length === 0` and substitutes cached data for a repo that is fine, or drops a
+ * repo that is merely new.
  */
 async function fetchAllCommits(
   repo: string,
@@ -250,7 +250,7 @@ export async function getActivity(
    * A repo that failed to fetch *and* has no cache entry is absent from `out`
    * entirely. Downstream that is silent: `rankProjects` drops it, `ProjectCard` is
    * never rendered for it, and the page builds and deploys a project short with a
-   * green check. The only signal was a `console.warn` in a log nobody reads.
+   * green check. The only signal would be a `console.warn` in a log nobody reads.
    *
    * Locally that is the right behaviour — offline builds should still work. In CI it
    * is not: a deploy is about to replace the live site, so an incomplete page has to

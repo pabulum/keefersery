@@ -29,12 +29,12 @@ describe("the markdown pipeline is installed exactly once", () => {
    * runs across two versions of itself: our config builds a processor from one, Astro's
    * internals expect the other.
    *
-   * That used to be "managed" by pinning our dependency to the exact same version as
-   * Astro's and telling Dependabot to leave it alone. It was the wrong shape of fix — it
-   * only held while the two happened to match, and it failed silently in *both*
-   * directions (we lag Astro, or Astro lags us). Asserting the property directly means
-   * the range can be an ordinary caret that Dependabot maintains, and a split tree fails
-   * a build instead of producing a subtly different markdown render.
+   * Pinning our dependency to Astro's exact version and telling Dependabot to leave it
+   * alone looks like the fix, but it only holds while the two happen to match, and it
+   * fails silently in *both* directions (we lag Astro, or Astro lags us). Asserting the
+   * property directly means the range can be an ordinary caret that Dependabot
+   * maintains, and a split tree fails a build instead of producing a subtly different
+   * markdown render.
    */
   test("@astrojs/markdown-satteri resolves to a single copy", () => {
     const paths = installPaths("@astrojs/markdown-satteri");
@@ -69,12 +69,11 @@ describe("the content-schema zod is shared with Astro", () => {
    * recognised as a schema there — zod's internal brand checks are identity-based, so the
    * failure is a confusing validation error rather than a version warning.
    *
-   * Scoped to the Astro side on purpose. An earlier version of this asserted "exactly one
-   * zod in the whole tree" and failed immediately — but on `zod@3` nested under
-   * `chromium-bidi`, which reaches the tree through Puppeteer via `@lhci/cli`. That copy
-   * is a dev tool's business and is correctly isolated; forcing it to dedupe with the
-   * content pipeline would be meddling in something that is not broken. What matters is
-   * only that nothing on the Astro side has its own.
+   * Scoped to the Astro side on purpose. "Exactly one zod in the whole tree" would fail
+   * on `zod@3` nested under `chromium-bidi`, which reaches the tree through Puppeteer via
+   * `@lhci/cli`. That copy is a dev tool's business and is correctly isolated; forcing
+   * it to dedupe with the content pipeline would be meddling in something that is not
+   * broken. What matters is only that nothing on the Astro side has its own.
    */
   const ASTRO_SIDE = ["astro", "@astrojs/rss", "@astrojs/sitemap"];
 

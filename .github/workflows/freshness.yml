@@ -3,7 +3,7 @@ name: Freshness
 # Asks the only question that actually matters — is what the domain is serving current —
 # and does not care why the answer is no.
 #
-# deploy.yml now opens an issue when it fails, which covers the loud case. This covers
+# deploy.yml opens an issue when it fails, which covers the loud case. This covers
 # every quiet one that a job-level alarm structurally cannot see: a Cloudflare token that
 # expired so `pages deploy` succeeds against nothing, a publish that lands on the wrong
 # project, GitHub disabling the schedule after 60 days of repository inactivity, or the
@@ -11,8 +11,8 @@ name: Freshness
 # the site is stale anyway.
 #
 # It probes the live domain rather than inspecting the last run, because "the workflow
-# reported success" and "the bytes on the domain are current" are different claims and it
-# was the second one that failed.
+# reported success" and "the bytes on the domain are current" are different claims, and
+# only the second is what a visitor sees.
 
 on:
   schedule:
@@ -43,7 +43,7 @@ jobs:
           # That is deliberate. The loud failure already raises an issue the same morning
           # via deploy.yml, so this path exists for silence — and a threshold that fires
           # on a single delayed cron would spend its credibility on transients until
-          # nobody read it, which is precisely the failure being fixed.
+          # nobody read it, which is the same silence this workflow exists to break.
           MAX_AGE_HOURS: "36"
         run: |
           set -euo pipefail

@@ -12,7 +12,8 @@
  *  2. The homepage renders live GitHub data. Commit counts, dates, and the sparkline
  *     change on every rebuild, so a naive full-page snapshot would go red every time
  *     work happened — the exact opposite of a useful signal. Every data-driven region
- *     is therefore masked, which narrows these tests to what they should be testing:
+ *     is therefore masked, and the two that change the page's shape are pinned (see
+ *     pinLiveGeometry), which narrows these tests to what they should be testing:
  *     typography, spacing, and the layout of the sheet.
  */
 
@@ -38,7 +39,7 @@ const DYNAMIC = [
  *
  * Both are high-entropy noise fields covering the whole sheet. Leaving them in costs on
  * both sides of the ledger: they dominate the PNG's byte size (they do not compress —
- * with them visible the six baselines came to 9.2 MB, which is not something to commit
+ * with them visible the six baselines total about 9 MB, which is not something to commit
  * and re-commit on every redesign), and they add per-pixel variance that eats into the
  * diff budget without ever being the thing a reviewer wants to catch. They are marked
  * `aria-hidden` decoration; layout does not depend on them.
@@ -54,6 +55,47 @@ async function hideDecorativeNoise(page: Page) {
     )) {
       el.style.display = "none";
     }
+  });
+}
+
+/**
+ * Makes the homepage's GitHub-driven geometry the same on every run.
+ *
+ * A mask hides what an element shows but not how much room it takes, and these are
+ * full-page shots. The activity feed grows and shrinks with each day of commits, and
+ * the project order follows the most recent push, so either one moves everything below
+ * it and fails the comparison on size alone. The feed is emptied and given a fixed
+ * height (its content is masked anyway), and the cards go into name order and are
+ * renumbered to match, which keeps the rail numerals' typography under test.
+ *
+ * Emptied, because clipping is not enough: every link in the feed carries an
+ * absolutely positioned `.visually-hidden` label whose containing block is the sheet,
+ * so `overflow: hidden` on the feed wouldn't clip those labels, and they would still
+ * stretch the document to the feed's natural length.
+ *
+ * Done through the CSSOM and the DOM for the same CSP reason as hideDecorativeNoise. A
+ * second build from fixed data would test real markup, but it would be a different
+ * dist/ from the one the other suites and the deploy use.
+ */
+async function pinLiveGeometry(page: Page) {
+  await page.evaluate(() => {
+    for (const feed of document.querySelectorAll<HTMLElement>(".feed")) {
+      feed.replaceChildren();
+      feed.style.height = "40rem";
+    }
+
+    const list = document.querySelector(".projects");
+    if (!list) return;
+    const name = (card: Element) =>
+      card.querySelector(".project__name")?.textContent?.trim() ?? "";
+    const cards = [...list.querySelectorAll(":scope > .project")].sort((a, b) =>
+      name(a).localeCompare(name(b)),
+    );
+    cards.forEach((card, i) => {
+      list.append(card);
+      const rail = card.querySelector(".project__index");
+      if (rail) rail.textContent = String(i + 1).padStart(2, "0");
+    });
   });
 }
 
@@ -73,6 +115,7 @@ for (const theme of ["light", "dark"] as const) {
       await page.evaluate((t) => localStorage.setItem("theme", t), theme);
       await page.goto(route.path);
       await hideDecorativeNoise(page);
+      await pinLiveGeometry(page);
       await settle(page);
 
       await expect(page).toHaveScreenshot(

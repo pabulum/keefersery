@@ -6,8 +6,8 @@ import type { APIRoute } from "astro";
  * The site is static and every relative date in it — "last push today", "5d ago" — is
  * resolved against `Date.now()` at build time and then frozen into the HTML. That makes
  * a stalled pipeline invisible in the worst way: the page does not degrade, it goes on
- * asserting freshness it no longer has. This site served an Aug 3 build for three weeks
- * claiming "last push today", and nothing in the output could have told you.
+ * asserting freshness it no longer has. A build weeks old still says "last push today",
+ * and nothing in the output can tell you otherwise.
  *
  * So the build date ships as a fact of its own, and `.github/workflows/freshness.yml`
  * polls it against the live domain. Two more obvious homes were rejected:
