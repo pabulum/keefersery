@@ -76,10 +76,10 @@ nothing to validate beyond "string or absent", and it would drop the `GH_TOKEN` 
 
 **`@astrojs/markdown-satteri` must be declared, and must resolve to one copy.**
 `astro.config.mjs` imports it directly, so it has to be a real dependency rather than
-something borrowed from Astro's hoisted tree. Astro also depends on it, at an exact
-version — and if our range ever resolves to a different one, npm hoists one copy and nests
-the other, so our config builds a processor from one version while Astro's internals
-expect another.
+something borrowed from Astro's hoisted tree. Astro also depends on it, on a narrow
+range (exact in some releases, and pre-1.0, so even a caret spans one minor) — and when
+our range and Astro's stop overlapping, npm hoists one copy and nests the other, so our
+config builds a processor from one version while Astro's internals expect another.
 
 This used to be handled by pinning our dependency to Astro's exact version and telling
 Dependabot to leave it alone. That was the wrong shape of fix: it only held while the two
@@ -87,7 +87,8 @@ happened to match, it failed silently in _both_ directions, and the Dependabot i
 lagging the likelier failure. `tests/dependencies.test.mjs` asserts the property directly
 instead, so the range is an ordinary caret Dependabot maintains and a split tree fails a
 build. Same file covers the equivalent zod constraint — scoped to Astro-side packages,
-because a `zod@3` nested under Puppeteer via `@lhci/cli` is correctly isolated and not
+because dev tooling depends on zod too (Puppeteer's `chromium-bidi`, via `@lhci/cli`),
+and a copy nested there when its range parts from ours is correctly isolated, not
 something to force-dedupe.
 
 **The font config names one exact file, and that is not an accident.** `fonts` in
@@ -115,42 +116,34 @@ add PNG files to `public/` — checked-in rasters are binaries that keep showing
 mark after someone edits the SVG. `ICON_SIZES` there, the `<link>` tags in `Base.astro`,
 and `site.webmanifest.ts` have to agree.
 
-**The `overrides` block exists to keep `npm audit` at zero, and CI gates on that.**
-`@lhci/cli` carries a deep transitive tree and is the source of every advisory this repo
-has ever had to override. Each entry pins one leaf to a patched version that its parent's
-declared range would not have reached on its own:
+**`npm audit` gates CI at `high`, and `--force` is never the fix.** verify runs
+`npm audit --audit-level=high`, so a high or critical advisory anywhere in the tree fails
+the build, devDependencies included (verify.yml says why the whole tree counts). Moderate
+and low advisories pass the gate. A few usually sit there with no fix short of a major
+downgrade; `npm audit` lists them.
 
-- `tmp` — symlink/traversal. `@lhci/cli` asks for `^0.1.0`; the fix is in 0.2.x.
-- `uuid` — buffer bounds in v3/v5/v6. `@lhci/cli` asks for `^8.3.1`.
-- `@puppeteer/browsers` — the one that is not a simple leaf pin, see below.
+When the gate goes red:
 
-`extract-zip` has **no patched version at all** — the advisory covers `*`, and 2.0.1 is
-still the latest release. The only escape is a parent that stopped depending on it, which
-`@puppeteer/browsers@3` did (it extracts with `modern-tar` now). `puppeteer-core@24`
-pins `@puppeteer/browsers` at an exact `2.13.2`, so this override deliberately crosses an
-exact pin and a major boundary. It holds because `lhci collect` launches Chrome through
-`chrome-launcher` and never enters puppeteer's browser-download path — verified by a full
-`lhci autorun`, which is the check to re-run if this ever looks suspect.
-
-The rejected alternative was overriding `lighthouse` to 13.x, which is also patched.
-It crosses `@lhci/utils`' exact `lighthouse: 12.6.1` pin in the same way but lands
-somewhere far worse: a Lighthouse major moves scoring and audit ids, and every threshold
-in `lighthouserc.json` is asserted against them. Swapping a leaf that is never called
-beats swapping the thing the budgets are written in terms of.
-
-Notes:
-
-- `npm audit fix --force` wants to "fix" this by installing `@lhci/cli@0.1.0` — a
-  downgrade from 0.15 to 0.1. Never run it here. Plain `npm audit fix` is fine and is
-  usually the right first move: advisories whose parents already allow a patched version
-  need a lockfile bump, not an override.
-- The overrides are tree-wide, so they also reach prettier, Astro and Playwright. All
-  four suites plus a full `lhci autorun` were verified against them before this landed.
-  Re-verify if you change them.
-- Dependabot will not bump an override. When `@lhci/cli` updates its own dependencies,
-  drop the corresponding entry and confirm `npm audit` is still clean — overrides are a
-  patch over someone else's lockfile, not a permanent fixture. `brace-expansion` was
-  dropped exactly this way once the `minimatch`/`glob` chain reached a patched 1.1.18.
+- Start with plain `npm audit fix`. Most advisories have a patched version inside the
+  ranges already declared and need only a lockfile bump.
+- Never run `npm audit fix --force`. It accepts any version outside the declared range,
+  downgrades included: its proposals here have included `@lhci/cli` 0.15 → 0.1 and
+  Astro 7 → 5.
+- When the fix is a new major of a direct dependency, install it deliberately
+  (`npm install -D <pkg>@<version>`) and check what else it moves. `@lhci/cli` is the
+  usual case: it carries the deepest transitive tree here (Puppeteer, proxy agents, an
+  Express server) and pins `lighthouse` exactly, so its fixes can arrive with a
+  Lighthouse major, which renames or removes audits and can shift scoring. Check that
+  every audit id in `lighthouserc.json` still exists and run a full `lhci autorun`. A
+  missing audit asserted at `error` fails loudly as `auditRan`, but an `"off"` entry
+  naming one does nothing and says nothing.
+- An `overrides` entry in package.json is the last resort, for a transitive advisory
+  that no available parent version escapes. Some advisories have no patched release at
+  all, and the only way out is a parent that stops depending on the package. If you add
+  one, document it here. Overrides apply tree-wide, reaching Astro, Playwright and
+  prettier as well as the package you meant, so all four suites plus a full
+  `lhci autorun` need re-running. Dependabot never bumps an override, so drop it once
+  the parent's own range reaches a patched version.
 
 **`src/data/activity-cache.json` is generated but committed.** It is the fallback when
 the GitHub API is unreachable, so the build succeeds with slightly stale numbers instead

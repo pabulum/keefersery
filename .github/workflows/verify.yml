@@ -46,9 +46,10 @@ jobs:
       # something into the generated output. That makes the whole tree worth auditing,
       # not just `dependencies`.
       #
-      # This is expected to stay at zero; see the `overrides` block in package.json. When
-      # a new advisory lands, the fix is an override pinning the patched transitive
-      # version. If one is genuinely unactionable, raise the level rather than deleting
+      # High and critical fail the build; moderate advisories with no fix short of a
+      # downgrade are tolerated. When this goes red, plain `npm audit fix` is the first
+      # move, and the `npm audit` note in CLAUDE.md covers what to do when it is not
+      # enough. If one is genuinely unactionable, raise the level rather than deleting
       # the step, so the gate keeps meaning something.
       - name: Audit dependencies
         run: npm audit --audit-level=high

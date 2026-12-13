@@ -46,7 +46,7 @@
             ],
 
             "unused-css-rules": "off",
-            "uses-long-cache-ttl": "off"
+            "cache-insight": "off"
           }
         },
         {
@@ -72,7 +72,7 @@
             ],
 
             "unused-css-rules": "off",
-            "uses-long-cache-ttl": "off"
+            "cache-insight": "off"
           }
         }
       ]
