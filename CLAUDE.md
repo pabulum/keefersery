@@ -205,7 +205,9 @@ for nearly all of them, and neither is a reason to distrust the bump:
 A third kind is real and worth reading closely: `npm ci` failing with `ERESOLVE` means the
 bump genuinely does not fit the tree. TypeScript 7 is the standing example — `@astrojs/check`
 caps its peer range at `^5 || ^6`, and no combination of published versions satisfies both,
-so that PR cannot go green until Astro ships a check that accepts it.
+so that PR cannot go green until Astro ships a check that accepts it. `dependabot.yml`
+keeps TypeScript out of the `dev` group for this reason: grouped, a TypeScript major that
+does not fit holds every other dev update behind the same `ERESOLVE`.
 
 **The CSP is real and it will block things.** `security.csp` in `astro.config.mjs` emits
 a per-page `<meta http-equiv>`, and `src/lib/csp-inline-scripts.mjs` adds hashes for the

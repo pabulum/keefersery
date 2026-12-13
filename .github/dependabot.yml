@@ -15,6 +15,12 @@ updates:
           - "@astrojs/*"
       dev:
         dependency-type: development
+        # TypeScript majors wait on @astrojs/check, whose peer range trails them. Inside
+        # the group, a TypeScript bump that does not fit fails `npm ci` and holds every
+        # other dev update back with it. Outside, it gets a PR of its own that stays red
+        # until a compatible check ships, and the rest of the group still lands.
+        exclude-patterns:
+          - "typescript"
     open-pull-requests-limit: 5
 
   - package-ecosystem: github-actions
